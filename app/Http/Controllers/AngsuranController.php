@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\FinancialRequest;
+use App\Services\Finance;
+
+class AngsuranController extends Controller
+{
+    public function index(\Illuminate\Http\Request $request)
+    {
+        return app(SimpananController::class)->index($request);
+    }
+
+    public function store(FinancialRequest $request, Finance $finance)
+    {
+        $finance->pay($request->validated(), $request->user()->id);
+
+        return back()->with('success', 'Pembayaran tercatat beserta alokasi dan buku kas.');
+    }
+}

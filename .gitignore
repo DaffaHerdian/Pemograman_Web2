@@ -1,0 +1,17 @@
+.vercel
+.env
+.env.*
+.env.local
+.env.production
+
+vendor/
+node_modules/
+storage/logs/
+storage/framework/cache/
+storage/framework/sessions/
+storage/framework/views/
+
+restore-local/
+.github-publish/
+deployment/
+infinityfree/

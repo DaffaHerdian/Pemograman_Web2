@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Pinjaman;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+class PinjamanController extends Controller
+{
+    public function index(): RedirectResponse
+    {
+        return redirect()->route('simpanan.index', ['tab' => 'pinjaman']);
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'id_anggota' => 'required|exists:anggota,id_anggota',
+            'tanggal' => 'required|date',
+            'jumlah_pinjaman' => 'required|numeric|min:0.01|max:10000000',
+            'tenor' => 'required|integer|min:1',
+            'angsuran_per_bulan' => 'required|numeric|min:0.01',
+        ]);
+
+        // Set initial values
+        $validated['sisa_pinjaman'] = $validated['jumlah_pinjaman'];
+        $validated['status'] = 'Berjalan';
+
+        Pinjaman::create($validated);
+
+        return redirect()->back()
+            ->with('success', 'Pinjaman berhasil ditambahkan.');
+    }
+
+    public function show($id)
+    {
+        $pinjaman = Pinjaman::with(['anggota', 'angsuran'])->findOrFail($id);
+
+        $totalDibayar = $pinjaman->angsuran->sum('jumlah_bayar');
+
+        return view('transaksi.detail-pinjaman', compact('pinjaman', 'totalDibayar'));
+    }
+}
