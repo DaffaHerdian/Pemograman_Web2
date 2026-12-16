@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Database\NeonPostgresConnector;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -12,7 +13,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Runtime PHP di Vercel memakai libpq lama tanpa SNI; Neon butuh endpoint id.
+        $this->app->bind('db.connector.pgsql', fn () => new NeonPostgresConnector);
     }
 
     /**
